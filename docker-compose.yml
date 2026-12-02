@@ -1,0 +1,22 @@
+services:
+  # ── Backend FastAPI ──
+  server:
+    build: ./server
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./server/.env
+    volumes:
+      # Mount Firebase service-account key (read-only)
+      - ./server/key.json:/app/key.json:ro
+    restart: unless-stopped
+
+  # ── Frontend React (served by nginx) ──
+  client:
+    build: ./client
+    ports:
+      # Di-map ke 5173 agar CORS backend ("http://localhost:5173") tetap cocok
+      - "5173:80"
+    depends_on:
+      - server
+    restart: unless-stopped
